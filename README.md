@@ -1,101 +1,149 @@
-```
+# KodaDesk - Database Entity Relationship Diagram
+
+```mermaid
 erDiagram
     USERS {
         BIGINT Id PK
-        NVARCHAR Username UK
-        NVARCHAR FullName
-        NVARCHAR Email UK
-        NVARCHAR Phone UK
-        NVARCHAR PasswordHash
+        VARCHAR Username UK
+        VARCHAR EmployeeNumber UK
+        VARCHAR FullName
+        VARCHAR Email UK
+        VARCHAR Phone
+        VARCHAR PasswordHash
+        BOOLEAN IsActive
+        TIMESTAMPTZ CreatedAt
+        TIMESTAMPTZ UpdatedAt
+    }
+
+    ROLES {
+        BIGINT Id PK
+        VARCHAR Code UK
+        VARCHAR Name
+        TEXT Description
+        TIMESTAMPTZ CreatedAt
+    }
+
+    USER_ROLES {
+        BIGINT UserId PK,FK
+        BIGINT RoleId PK,FK
+        TIMESTAMPTZ CreatedAt
+    }
+
+    SUPPORT_TEAMS {
+        BIGINT Id PK
+        VARCHAR Code UK
+        VARCHAR Name
+        TEXT Description
+        BOOLEAN IsActive
+        TIMESTAMPTZ CreatedAt
+        TIMESTAMPTZ UpdatedAt
+    }
+
+    SUPPORT_TEAM_MEMBERS {
+        BIGINT Id PK
+        BIGINT SupportTeamId FK
+        BIGINT UserId FK
+        VARCHAR MemberRole
+        BOOLEAN IsActive
+        TIMESTAMPTZ JoinedAt
+        TIMESTAMPTZ UpdatedAt
+    }
+
+    CATEGORIES {
+        BIGINT Id PK
+        BIGINT SupportTeamId FK
+        BIGINT ParentId FK
+        VARCHAR Code UK
+        VARCHAR Name
+        TEXT Description
+        BOOLEAN IsActive
+        TIMESTAMPTZ CreatedAt
+        TIMESTAMPTZ UpdatedAt
+    }
+
+    TICKETS {
+        BIGINT Id PK
+        VARCHAR TicketNumber UK
+        BIGINT RequesterId FK
+        BIGINT CategoryId FK
+        BIGINT SupportTeamId FK
+        BIGINT AssigneeId FK
+        VARCHAR Title
+        TEXT Description
+        VARCHAR TicketType
+        VARCHAR Priority
         VARCHAR Status
-        DATETIME2 CreatedAtUtc
-        DATETIME2 UpdatedAtUtc
+        TEXT PendingReason
+        TEXT ResolutionSummary
+        TEXT CancellationReason
+        BIGINT Version
+        TIMESTAMPTZ AssignedAt
+        TIMESTAMPTZ StartedAt
+        TIMESTAMPTZ ResolvedAt
+        TIMESTAMPTZ ClosedAt
+        TIMESTAMPTZ CancelledAt
+        TIMESTAMPTZ CreatedAt
+        TIMESTAMPTZ UpdatedAt
     }
 
-    WALLETS {
+    TICKET_COMMENTS {
         BIGINT Id PK
-        BIGINT UserId FK,UK
-        NVARCHAR WalletNumber UK
-        DECIMAL Balance
-        VARCHAR Status
-        ROWVERSION RowVersion
-        DATETIME2 CreatedAtUtc
-        DATETIME2 UpdatedAtUtc
+        BIGINT TicketId FK
+        BIGINT AuthorId FK
+        TEXT Content
+        BOOLEAN IsInternal
+        TIMESTAMPTZ CreatedAt
+        TIMESTAMPTZ UpdatedAt
     }
 
-    TRANSACTIONS {
+    TICKET_ATTACHMENTS {
         BIGINT Id PK
-        NVARCHAR ReferenceNo UK
-        BIGINT SenderWalletId FK
-        BIGINT ReceiverWalletId FK
-        VARCHAR Type
-        DECIMAL Amount
-        VARCHAR Status
-        NVARCHAR Description
-        DATETIME2 CreatedAtUtc
-        DATETIME2 CompletedAtUtc
+        BIGINT TicketId FK
+        BIGINT CommentId FK
+        BIGINT UploadedBy FK
+        VARCHAR OriginalFilename
+        VARCHAR StoredFilename UK
+        VARCHAR StoragePath
+        VARCHAR ContentType
+        VARCHAR FileExtension
+        BIGINT FileSize
+        VARCHAR Checksum
+        TIMESTAMPTZ CreatedAt
     }
 
-    WALLET_MUTATIONS {
+    TICKET_HISTORIES {
         BIGINT Id PK
-        BIGINT TransactionId FK
-        BIGINT WalletId FK
-        VARCHAR Direction
-        DECIMAL Amount
-        DECIMAL BalanceBefore
-        DECIMAL BalanceAfter
-        DATETIME2 CreatedAtUtc
+        BIGINT TicketId FK
+        BIGINT ActorId FK
+        VARCHAR Action
+        JSONB OldValues
+        JSONB NewValues
+        TEXT Description
+        TIMESTAMPTZ CreatedAt
     }
 
-    PAYMENT_METHODS {
-        INT Id PK
-        NVARCHAR Code UK
-        NVARCHAR Name
-        NVARCHAR ProviderName
-        BIT IsActive
-        DATETIME2 CreatedAtUtc
-    }
+    USERS ||--o{ USER_ROLES : has
+    ROLES ||--o{ USER_ROLES : grants
 
-    TOPUP_REQUESTS {
-        BIGINT Id PK
-        BIGINT TransactionId FK,UK
-        BIGINT WalletId FK
-        INT PaymentMethodId FK
-        DECIMAL Amount
-        VARCHAR Status
-        NVARCHAR ProviderReference
-        DATETIME2 CreatedAtUtc
-        DATETIME2 ExpiresAtUtc
-        DATETIME2 PaidAtUtc
-    }
+    USERS ||--o{ SUPPORT_TEAM_MEMBERS : joins
+    SUPPORT_TEAMS ||--o{ SUPPORT_TEAM_MEMBERS : contains
 
-    AUDIT_LOGS {
-        BIGINT Id PK
-        BIGINT ActorUserId FK
-        BIGINT TransactionId FK
-        NVARCHAR Action
-        NVARCHAR EntityType
-        NVARCHAR EntityId
-        VARCHAR Outcome
-        NVARCHAR Description
-        NVARCHAR CorrelationId
-        DATETIME2 CreatedAtUtc
-    }
+    SUPPORT_TEAMS ||--o{ CATEGORIES : handles
+    CATEGORIES |o--o{ CATEGORIES : parent_of
 
-    USERS ||--|| WALLETS : owns
+    USERS ||--o{ TICKETS : requests
+    USERS |o--o{ TICKETS : assigned_to
 
-    USERS |o--o{ AUDIT_LOGS : performs
+    CATEGORIES ||--o{ TICKETS : classifies
+    SUPPORT_TEAMS ||--o{ TICKETS : manages
 
-    WALLETS |o--o{ TRANSACTIONS : sends
-    WALLETS ||--o{ TRANSACTIONS : receives
+    TICKETS ||--o{ TICKET_COMMENTS : contains
+    USERS ||--o{ TICKET_COMMENTS : writes
 
-    WALLETS ||--o{ WALLET_MUTATIONS : has
-    TRANSACTIONS ||--o{ WALLET_MUTATIONS : produces
+    TICKETS ||--o{ TICKET_ATTACHMENTS : contains
+    USERS ||--o{ TICKET_ATTACHMENTS : uploads
+    TICKET_COMMENTS |o--o{ TICKET_ATTACHMENTS : contains
 
-    WALLETS ||--o{ TOPUP_REQUESTS : requests
-
-    PAYMENT_METHODS ||--o{ TOPUP_REQUESTS : used_for
-
-    TRANSACTIONS ||--o| TOPUP_REQUESTS : topup_detail
-    TRANSACTIONS |o--o{ AUDIT_LOGS : referenced_by
+    TICKETS ||--o{ TICKET_HISTORIES : records
+    USERS |o--o{ TICKET_HISTORIES : performs
 ```
