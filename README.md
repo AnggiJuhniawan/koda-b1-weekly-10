@@ -97,6 +97,5 @@ erDiagram
     PAYMENT_METHODS ||--o{ TOPUP_REQUESTS : used_for
 
     TRANSACTIONS ||--o| TOPUP_REQUESTS : topup_detail
-```
-
     TRANSACTIONS |o--o{ AUDIT_LOGS : referenced_by
+```
