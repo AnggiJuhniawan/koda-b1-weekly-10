@@ -52,7 +52,6 @@ erDiagram
     CATEGORIES {
         BIGINT Id PK
         BIGINT SupportTeamId FK
-        BIGINT ParentId FK
         VARCHAR Code UK
         VARCHAR Name
         TEXT Description
@@ -129,7 +128,6 @@ erDiagram
     SUPPORT_TEAMS ||--o{ SUPPORT_TEAM_MEMBERS : contains
 
     SUPPORT_TEAMS ||--o{ CATEGORIES : handles
-    CATEGORIES |o--o{ CATEGORIES : parent_of
 
     USERS ||--o{ TICKETS : requests
     USERS |o--o{ TICKETS : assigned_to
